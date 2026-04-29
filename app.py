@@ -1,5 +1,7 @@
 import streamlit as st
 
+from ai_agent import build_ai_schedule_report
+from evaluator import evaluate_ai_output
 from pawpal_system import Owner, Pet, Task, Scheduler
 
 st.set_page_config(page_title="PawPal+", page_icon="🐾", layout="centered")
@@ -123,6 +125,8 @@ if owner.pets:
     if st.button("Generate schedule"):
         plan = scheduler.build_daily_plan(owner)
 
+        st.markdown("### Normal PawPal Schedule")
+
         if scheduler.conflicts:
             st.warning("Scheduling conflicts detected:")
             for conflict in scheduler.conflicts:
@@ -149,5 +153,40 @@ if owner.pets:
             st.warning("No tasks could fit in the selected time or preferences.")
 
         st.info(scheduler.explain_plan(scheduler.selected_tasks, scheduler.skipped_tasks))
+
+        ai_report = build_ai_schedule_report(
+            owner=owner,
+            scheduled_tasks=scheduler.selected_tasks,
+            skipped_tasks=scheduler.skipped_tasks,
+            conflicts=scheduler.conflicts,
+            total_time_used=scheduler.total_time_used,
+        )
+
+        reliability = evaluate_ai_output(
+            ai_output=ai_report["combined_output"],
+            scheduled_tasks=scheduler.selected_tasks,
+            skipped_tasks=scheduler.skipped_tasks,
+            conflicts=scheduler.conflicts,
+        )
+
+        st.markdown("### AI Schedule Explanation")
+        st.write(ai_report["explanation"])
+
+        st.markdown("### Conflict Resolution Suggestions")
+        st.write(ai_report["suggestions"])
+
+        st.markdown("### Reliability Score")
+        score = int(reliability["score"])
+        st.metric("AI reliability", f"{score}/100")
+        st.progress(score / 100)
+
+        check_rows = [
+            {
+                "Check": check_name,
+                "Passed": "Yes" if passed else "No",
+            }
+            for check_name, passed in reliability["checks"].items()
+        ]
+        st.table(check_rows)
 else:
     st.info("Add a pet first to start assigning tasks.")
