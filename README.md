@@ -46,7 +46,7 @@ This design keeps the scheduling logic separate from the AI explanation logic. T
 
 The UML diagram shows the main relationship between `Owner`, `Pet`, `Task`, and `Scheduler`. An owner can have many pets, each pet can have many tasks, and the scheduler uses the owner's tasks to build a daily plan. The newer AI modules use the scheduler's output rather than changing the scheduler's core decision-making process.
 
-![PawPal UML Diagram](diagrams/system_architecture.png)
+![PawPal UML Diagram](assets/system_architecture.png)
 
 ## Setup Instructions
 
